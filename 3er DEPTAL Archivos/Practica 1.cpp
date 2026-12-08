@@ -1,0 +1,210 @@
+#include <iostream>
+#include <fstream>
+#include <string>
+
+using namespace std;
+
+class Persona {
+public:
+    string nombre;
+    int edad;
+
+    Persona(string n = "", int e = 0) {
+        nombre = n;
+        edad = e;
+    }
+};
+
+class Pila {
+private:
+    Persona datos[10];
+    int tope;
+
+public:
+
+    Pila() {
+        tope = -1;
+    }
+
+    void push(Persona p) {
+        if (tope < 9) {
+            datos[++tope] = p;
+            cout << "\nPersona agregada correctamente.\n";
+        } else {
+            cout << "\nLa pila esta llena.\n";
+        }
+    }
+
+    void pop() {
+        if (tope >= 0) {
+            cout << "\nPersona eliminada: "
+                 << datos[tope].nombre << endl;
+            tope--;
+        } else {
+            cout << "\nLa pila esta vacia.\n";
+        }
+    }
+
+    int tam() {
+        return tope + 1;
+    }
+
+    Persona get(int i) {
+        return datos[i];
+    }
+
+    void mostrar() {
+        if (tope == -1) {
+            cout << "\nNo hay personas registradas.\n";
+            return;
+        }
+
+        for (int i = 0; i <= tope; i++) {
+            cout << "\nPersona " << i + 1 << endl;
+            cout << "Nombre: " << datos[i].nombre << endl;
+            cout << "Edad: " << datos[i].edad << endl;
+        }
+    }
+};
+
+class ArchivoTXT {
+public:
+
+    static void escribir(string ruta, Pila& pila) {
+
+        ofstream f(ruta.c_str());
+
+        if (!f) {
+            cout << "\nError al crear el archivo TXT.\n";
+            return;
+        }
+
+        f << "PERSONAS REGISTRADAS\n";
+
+        for (int i = 0; i < pila.tam(); i++) {
+            f << "Persona " << i + 1 << "\n";
+            f << "Nombre: " << pila.get(i).nombre << "\n";
+            f << "Edad: " << pila.get(i).edad << "\n";
+        }
+
+        f.close();
+
+        cout << "\nDatos guardados correctamente en datos.txt.\n";
+    }
+
+    static void leer(string ruta) {
+
+        ifstream f(ruta.c_str());
+
+        if (!f) {
+            cout << "\nNo se encontro el archivo TXT.\n";
+            return;
+        }
+
+        string linea;
+
+        cout << "\nContenido del archivo TXT:\n\n";
+
+        while (getline(f, linea)) {
+            cout << linea << endl;
+        }
+
+        f.close();
+    }
+};
+
+int main() {
+
+    Pila pila;
+
+    int opcion;
+    string nombre;
+    int edad;
+
+    do {
+
+        cout << "\n= MENU PRINCIPAL =\n";
+        cout << "1. Agregar persona\n";
+        cout << "2. Eliminar persona\n";
+        cout << "3. Mostrar personas\n";
+        cout << "4. Cantidad de elementos\n";
+        cout << "5. Guardar archivo TXT\n";
+        cout << "6. Leer archivo TXT\n";
+        cout << "7. Salir\n";
+
+        cout << "Selecciona una opcion: ";
+        cin >> opcion;
+
+        switch (opcion) {
+
+            case 1:
+
+                if (pila.tam() == 10) {
+                    cout << "\nLa pila esta llena.\n";
+                    break;
+                }
+
+                cin.ignore(1000, '\n');
+
+                cout << "\nIngresa el nombre: ";
+                getline(cin, nombre);
+
+                cout << "Ingresa la edad: ";
+                cin >> edad;
+
+                if (edad < 0) {
+                    cout << "\nEdad no valida.\n";
+                    break;
+                }
+
+                pila.push(Persona(nombre, edad));
+
+                break;
+
+            case 2:
+
+                pila.pop();
+
+                break;
+
+            case 3:
+
+                pila.mostrar();
+
+                break;
+
+            case 4:
+
+                cout << "\nCantidad de personas registradas: "
+                     << pila.tam() << endl;
+
+                break;
+
+            case 5:
+
+                ArchivoTXT::escribir("datos.txt", pila);
+
+                break;
+
+            case 6:
+
+                ArchivoTXT::leer("datos.txt");
+
+                break;
+
+            case 7:
+
+                cout << "\nSaliendo del programa...\n";
+
+                break;
+
+            default:
+
+                cout << "\nOpcion no valida. Intenta nuevamente.\n";
+        }
+
+    } while (opcion != 7);
+
+    return 0;
+}
+
